@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bem-vinda 💜</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Quicksand:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #e91e8c;
+    --violet: #7c3aed;
+    --deep-purple: #1a0533;
+    --soft-pink: #f8c8e8;
+    --glow-pink: rgba(233,30,140,0.3);
+    --glow-violet: rgba(124,58,237,0.4);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Quicksand',sans-serif; background:var(--deep-purple); min-height:100vh; overflow-x:hidden; color:#fff; }
+  #cosmos { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+  .page { position:fixed; inset:0; z-index:10; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.8s ease; }
+  .page.active { opacity:1; pointer-events:all; }
+
+  /* LOGIN */
+  .login-card {
+    background:rgba(30,5,60,0.78); backdrop-filter:blur(20px);
+    border:1px solid rgba(233,30,140,0.4); border-radius:24px;
+    padding:48px 40px; width:100%; max-width:420px;
+    box-shadow:0 0 60px var(--glow-violet),0 0 120px var(--glow-pink);
+    text-align:center; transition:transform 0.7s cubic-bezier(.68,-0.55,.27,1.55),opacity 0.5s;
+  }
+  .login-card h1 { font-family:'Cinzel Decorative',cursive; font-size:1.4rem; background:linear-gradient(135deg,#f8c8e8,#e91e8c,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; margin-bottom:8px; }
+  .login-card .sub { color:#c4b5d4; font-size:0.85rem; margin-bottom:32px; letter-spacing:0.08em; }
+  .fg { margin-bottom:20px; text-align:left; }
+  .fg label { display:block; font-size:0.78rem; color:#c084fc; margin-bottom:6px; letter-spacing:0.05em; text-transform:uppercase; }
+  .fg input { width:100%; background:rgba(124,58,237,0.15); border:1px solid rgba(192,132,252,0.35); border-radius:12px; padding:13px 16px; color:#fff; font-family:'Quicksand',sans-serif; font-size:0.95rem; outline:none; transition:border-color 0.3s,box-shadow 0.3s; }
+  .fg input:focus { border-color:var(--rose); box-shadow:0 0 20px rgba(233,30,140,0.25); }
+  .btn-login { width:100%; background:linear-gradient(135deg,#e91e8c,#7c3aed); border:none; border-radius:12px; padding:14px; color:#fff; font-family:'Cinzel Decorative',cursive; font-size:0.95rem; cursor:pointer; letter-spacing:0.05em; transition:transform 0.2s,box-shadow 0.3s; box-shadow:0 4px 30px rgba(233,30,140,0.4); margin-top:8px; }
+  .btn-login:hover { transform:translateY(-2px); box-shadow:0 8px 40px rgba(233,30,140,0.6); }
+  .err-msg { margin-top:16px; color:#ff6b9d; font-size:0.82rem; display:none; }
+
+  /* BANIDO */
+  #page-banned { background:rgba(155,0,0,0.97); z-index:100; flex-direction:column; gap:24px; }
+  #page-banned h1 { font-family:'Cinzel Decorative',cursive; font-size:clamp(3rem,10vw,7rem); color:#fff; text-shadow:0 0 40px #ff0000,0 0 80px #ff0000; letter-spacing:0.1em; animation:shake 0.35s infinite; }
+  #page-banned p { font-size:1.2rem; color:#ffaaaa; text-align:center; }
+
+  /* HEART LOADER */
+  #page-loader { flex-direction:column; }
+  .loader-card {
+    background:rgba(28,4,58,0.85); backdrop-filter:blur(22px);
+    border:1px solid rgba(233,30,140,0.38); border-radius:28px;
+    padding:52px 44px 44px; width:100%; max-width:480px;
+    box-shadow:0 0 70px var(--glow-violet),0 0 150px var(--glow-pink);
+    text-align:center; display:flex; flex-direction:column; align-items:center; gap:30px;
+  }
+  .loader-title { font-family:'Cinzel Decorative',cursive; font-size:clamp(0.9rem,2.2vw,1.15rem); color:var(--soft-pink); line-height:1.7; }
+  .heart-btn-wrap { position:relative; cursor:pointer; user-select:none; }
+  .heart-btn-wrap svg { display:block; transition:filter 0.2s; }
+  .heart-btn-wrap:active svg { transform:scale(0.86); }
+  .heart-anim { animation:hpulse 1.8s ease-in-out infinite; }
+  @keyframes hpulse { 0%,100%{transform:scale(1)} 14%{transform:scale(1.18)} 28%{transform:scale(1)} 42%{transform:scale(1.1)} }
+  .prog-wrap { width:100%; }
+  .prog-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .prog-top span { font-size:0.78rem; color:#c084fc; letter-spacing:0.08em; text-transform:uppercase; }
+  .prog-pct { font-family:'Cinzel Decorative',cursive; font-size:1.05rem; background:linear-gradient(135deg,#e91e8c,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .prog-track { width:100%; height:14px; background:rgba(124,58,237,0.2); border-radius:999px; border:1px solid rgba(192,132,252,0.22); overflow:hidden; }
+  .prog-fill { height:100%; width:0%; background:linear-gradient(90deg,#e91e8c,#a855f7,#3b82f6); border-radius:999px; transition:width 0.22s cubic-bezier(.22,.61,.36,1); position:relative; overflow:hidden; }
+  .prog-fill::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.28),transparent); animation:shimmer 1.6s linear infinite; }
+  @keyframes shimmer { from{transform:translateX(-100%)} to{transform:translateX(220%)} }
+  .prog-hint { font-size:0.78rem; color:#9ca3af; margin-top:9px; text-align:center; }
+  .loader-msg { font-size:0.88rem; color:#d8b4fe; min-height:1.3em; font-style:italic; }
+
+  /* PERGUNTAS */
+  #page-questions { flex-direction:column; padding:20px; }
+  .q-card { background:rgba(30,5,60,0.82); backdrop-filter:blur(20px); border:1px solid rgba(233,30,140,0.35); border-radius:24px; padding:48px 40px; width:100%; max-width:520px; box-shadow:0 0 60px var(--glow-violet); text-align:center; }
+  .q-dots { display:flex; gap:8px; justify-content:center; margin-bottom:24px; }
+  .q-dot { width:8px; height:8px; border-radius:50%; background:rgba(192,132,252,0.3); transition:background 0.3s; }
+  .q-dot.done { background:var(--rose); }
+  .q-dot.cur { background:#a78bfa; box-shadow:0 0 8px #a78bfa; }
+  .q-num { font-size:0.75rem; color:#c084fc; letter-spacing:0.15em; text-transform:uppercase; margin-bottom:20px; }
+  .q-text { font-family:'Cinzel Decorative',cursive; font-size:clamp(1rem,3vw,1.45rem); color:var(--soft-pink); margin-bottom:36px; line-height:1.5; }
+  .btn-row { display:flex; gap:16px; justify-content:center; }
+  .btn-yes,.btn-no { padding:14px 40px; border-radius:50px; border:none; font-family:'Cinzel Decorative',cursive; font-size:1rem; cursor:pointer; transition:transform 0.2s,box-shadow 0.3s; }
+  .btn-yes { background:linear-gradient(135deg,#e91e8c,#7c3aed); color:#fff; box-shadow:0 4px 25px rgba(233,30,140,0.4); }
+  .btn-no { background:rgba(124,58,237,0.2); border:1px solid rgba(192,132,252,0.4); color:#c4b5d4; }
+  .btn-yes:hover { transform:scale(1.06); box-shadow:0 8px 35px rgba(233,30,140,0.55); }
+  .btn-no:hover { background:rgba(124,58,237,0.35); }
+
+  /* BEM-VINDA */
+  #page-welcome { flex-direction:column; gap:16px; }
+  .welcome-title { font-family:'Cinzel Decorative',cursive; font-size:clamp(2rem,6vw,4rem); background:linear-gradient(135deg,#f8c8e8,#e91e8c,#7c3aed,#3b82f6); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-align:center; animation:flt 3s ease-in-out infinite; }
+
+  /* GMAIL */
+  #page-gmail { align-items:stretch; justify-content:flex-start; padding:0; }
+  .gm-wrap { display:flex; flex-direction:column; width:100%; height:100vh; overflow:hidden; }
+  .gm-top { display:flex; align-items:center; padding:10px 20px; background:rgba(18,2,40,0.97); border-bottom:1px solid rgba(233,30,140,0.2); gap:20px; flex-shrink:0; }
+  .gm-logo { font-family:'Cinzel Decorative',cursive; font-size:1.1rem; background:linear-gradient(135deg,#e91e8c,#7c3aed); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .gm-search { flex:1; background:rgba(124,58,237,0.15); border:1px solid rgba(192,132,252,0.25); border-radius:30px; padding:9px 18px; color:#fff; font-family:'Quicksand',sans-serif; font-size:0.9rem; outline:none; }
+  .gm-avatar { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,#e91e8c,#7c3aed); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:0.88rem; color:#fff; flex-shrink:0; }
+  .gm-body { display:flex; flex:1; overflow:hidden; }
+  .gm-side { width:220px; background:rgba(18,2,40,0.88); padding:16px 8px; border-right:1px solid rgba(233,30,140,0.13); flex-shrink:0; }
+  .gm-compose { display:flex; align-items:center; gap:10px; background:linear-gradient(135deg,#e91e8c,#7c3aed); border-radius:30px; padding:12px 20px; cursor:pointer; margin-bottom:20px; font-weight:600; font-size:0.9rem; box-shadow:0 4px 20px rgba(233,30,140,0.3); transition:transform 0.2s; }
+  .gm-compose:hover { transform:scale(1.03); }
+  .sitem { display:flex; align-items:center; gap:12px; padding:8px 12px; border-radius:30px; cursor:pointer; font-size:0.88rem; color:#c4b5d4; transition:background 0.2s; margin-bottom:2px; }
+  .sitem:hover { background:rgba(124,58,237,0.2); }
+  .sitem.act { background:rgba(233,30,140,0.2); color:#f8c8e8; font-weight:600; }
+  .badge { background:var(--rose); color:#fff; border-radius:50%; width:18px; height:18px; font-size:0.65rem; display:inline-flex; align-items:center; justify-content:center; margin-left:4px; font-weight:700; }
+  .gm-inbox { flex:1; overflow-y:auto; background:rgba(24,4,48,0.5); }
+  .inbox-hdr { padding:14px 20px; font-size:0.8rem; color:#9ca3af; letter-spacing:0.05em; border-bottom:1px solid rgba(233,30,140,0.1); }
+  .erow { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid rgba(124,58,237,0.1); cursor:pointer; transition:background 0.2s; background:rgba(30,5,60,0.45); }
+  .erow:hover { background:rgba(124,58,237,0.22); }
+  .eavatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,#e91e8c,#7c3aed); display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+  .einfo { flex:1; min-width:0; }
+  .efrom { font-weight:700; font-size:0.9rem; color:#f0e8ff; margin-bottom:2px; }
+  .esubj { font-size:0.88rem; color:#d8b4fe; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .etime { font-size:0.78rem; color:#9ca3af; flex-shrink:0; }
+  .eudot { width:8px; height:8px; border-radius:50%; background:var(--rose); flex-shrink:0; }
+
+  /* EMAIL OPEN — CORRIGIDO: scroll funcional com padding adequado */
+  #page-email {
+    padding: 0;
+    flex-direction: column;
+    align-items: stretch;
+    overflow-y: auto;
+    overflow-x: hidden;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .econt {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 120px;
+    width: 100%;
+  }
+  .eback { display:inline-flex; align-items:center; gap:8px; color:#c084fc; cursor:pointer; font-size:0.9rem; margin-bottom:24px; transition:color 0.2s; }
+  .eback:hover { color:#e91e8c; }
+  .ecard { background:rgba(28,4,58,0.9); backdrop-filter:blur(20px); border:1px solid rgba(233,30,140,0.25); border-radius:20px; padding:44px; box-shadow:0 0 55px var(--glow-violet); line-height:1.95; }
+  .ecard h2 { font-family:'Cinzel Decorative',cursive; font-size:1.2rem; color:var(--soft-pink); margin-bottom:28px; padding-bottom:16px; border-bottom:1px solid rgba(233,30,140,0.2); }
+  .ebody { color:#e0d4f5; font-size:0.97rem; line-height:2; }
+  .ebody p { margin-bottom:18px; }
+  .ebody p:last-child { margin-bottom:0; }
+  .esign { color:#c084fc; font-style:italic; margin-top:24px; font-size:0.95rem; }
+  .dec-btns { display:flex; gap:20px; justify-content:center; margin-top:42px; }
+  .btn-acc { padding:16px 48px; background:linear-gradient(135deg,#e91e8c,#7c3aed); border:none; border-radius:50px; color:#fff; font-family:'Cinzel Decorative',cursive; font-size:1rem; cursor:pointer; box-shadow:0 4px 30px rgba(233,30,140,0.5); transition:transform 0.2s,box-shadow 0.3s; }
+  .btn-acc:hover { transform:scale(1.08); box-shadow:0 8px 40px rgba(233,30,140,0.7); }
+  .btn-ref { padding:16px 44px; background:rgba(124,58,237,0.15); border:1px solid rgba(192,132,252,0.3); border-radius:50px; color:#c4b5d4; font-family:'Cinzel Decorative',cursive; font-size:1rem; cursor:pointer; position:static; transition:left 0.22s,top 0.22s; }
+  .btn-ref.escaped { position:fixed; }
+
+  /* HEART FINAL */
+  #page-heart { flex-direction:column; gap:24px; background:radial-gradient(ellipse at center,#3d0066 0%,#0d0020 100%); }
+  .hfinal { animation:hbeat 1.2s ease-in-out infinite; }
+  @keyframes hbeat { 0%,100%{transform:scale(1)} 14%{transform:scale(1.15)} 28%{transform:scale(1)} 42%{transform:scale(1.1)} }
+  .heart-txt { font-family:'Cinzel Decorative',cursive; font-size:clamp(1.5rem,5vw,3rem); background:linear-gradient(135deg,#f8c8e8,#e91e8c,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; text-align:center; animation:flt 2.5s ease-in-out infinite; }
+
+  /* UTIL */
+  @keyframes flt { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  @keyframes sIn { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
+  ::-webkit-scrollbar{width:6px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:rgba(192,132,252,0.3);border-radius:3px}
+</style>
+</head>
+<body>
+<canvas id="cosmos"></canvas>
+
+<!-- LOGIN -->
+<div id="page-login" class="page active">
+  <div class="login-card" id="lcard">
+    <h1>✦ Portal Secreto ✦</h1>
+    <p class="sub">Somente para convidadas especiais</p>
+    <div class="fg"><label>Nome Completo</label><input type="text" id="iname" placeholder="Digite seu nome completo..." autocomplete="off"></div>
+    <div class="fg"><label>Idade</label><input type="number" id="iage" placeholder="Sua idade..." min="1" max="120"></div>
+    <button class="btn-login" onclick="doLogin()">✦ Entrar ✦</button>
+    <p class="err-msg" id="errmsg">⚠ Nome não reconhecido. Tente novamente.</p>
+  </div>
+</div>
+
+<!-- BANIDO -->
+<div id="page-banned" class="page">
+  <h1>BANIDO</h1>
+  <p>Esse portal não é para você, invasor(a)! 🚫</p>
+</div>
+
+<!-- HEART LOADER -->
+<div id="page-loader" class="page">
+  <div class="loader-card">
+    <p class="loader-title">Antes de continuar...<br>você precisa desbloquear o próximo nível! 💜</p>
+
+    <div class="heart-btn-wrap" id="hbtnwrap" onclick="clickHeart()">
+      <svg class="heart-anim" id="hsvg" width="130" height="118" viewBox="0 0 130 118" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="hg1" cx="50%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#f472b6"/>
+            <stop offset="60%" stop-color="#c026d3"/>
+            <stop offset="100%" stop-color="#7c3aed"/>
+          </radialGradient>
+        </defs>
+        <path id="hpath" d="M65 103 C65 103 10 66 10 33 C10 16 23 6 38 9 C48 11 57 18 65 29 C73 18 82 11 92 9 C107 6 120 16 120 33 C120 66 65 103 65 103Z" fill="url(#hg1)" style="filter:drop-shadow(0 0 16px #e91e8c)"/>
+      </svg>
+    </div>
+
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>💜 Cliques de amor</span>
+        <span class="prog-pct" id="ppct">0%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="pfill"></div></div>
+      <p class="prog-hint" id="phint">Clique no coração 100 vezes para continuar ✨</p>
+    </div>
+
+    <p class="loader-msg" id="lmsg">Cada clique é um passo mais perto... 💫</p>
+  </div>
+</div>
+
+<!-- PERGUNTAS -->
+<div id="page-questions" class="page">
+  <div class="q-card" id="qcard">
+    <div class="q-dots" id="qdots"></div>
+    <p class="q-num" id="qnum">PERGUNTA 1 DE 5</p>
+    <p class="q-text" id="qtext">Tem certeza que é você mesmo?</p>
+    <div class="btn-row">
+      <button class="btn-yes" onclick="answerYes()">✓ Sim</button>
+      <button class="btn-no" onclick="answerNo()">✗ Não</button>
+    </div>
+  </div>
+</div>
+
+<!-- BEM-VINDA -->
+<div id="page-welcome" class="page">
+  <div style="text-align:center;padding:20px;">
+    <p class="welcome-title">Bem-Vinda,<br>Lara! 💜</p>
+    <p style="color:#c084fc;font-size:1rem;margin-top:20px;animation:flt 3s ease-in-out 0.5s infinite both;">Preparando algo especial para você...</p>
+  </div>
+</div>
+
+<!-- GMAIL -->
+<div id="page-gmail" class="page">
+  <div class="gm-wrap">
+    <div class="gm-top">
+      <div class="gm-logo">✦ CosmicMail</div>
+      <input class="gm-search" type="text" placeholder="🔍  Pesquisar mensagens...">
+      <div class="gm-avatar">LV</div>
+    </div>
+    <div class="gm-body">
+      <div class="gm-side">
+        <div class="gm-compose">✏️ Escrever</div>
+        <div class="sitem act">📥 Caixa de Entrada <span class="badge">1</span></div>
+        <div class="sitem">⭐ Com Estrela</div>
+        <div class="sitem">🕐 Adiados</div>
+        <div class="sitem">📤 Enviados</div>
+        <div class="sitem">💜 Especiais</div>
+        <div class="sitem">🗑️ Lixeira</div>
+      </div>
+      <div class="gm-inbox">
+        <div class="inbox-hdr">📥 Caixa de Entrada (1 não lida)</div>
+        <div class="erow" onclick="openEmail()">
+          <div class="eudot"></div>
+          <div class="eavatar">💌</div>
+          <div class="einfo">
+            <div class="efrom">Gustavo</div>
+            <div class="esubj"><strong>De: Gustavo — Para: Lara</strong> · Uma mensagem especial de coração...</div>
+          </div>
+          <div class="etime">agora</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EMAIL -->
+<div id="page-email" class="page">
+  <div class="econt">
+    <div class="eback" onclick="backToGmail()">← Voltar</div>
+    <div class="ecard">
+      <h2>💌 De: Gustavo &nbsp;·&nbsp; Para: Lara</h2>
+      <div class="ebody">
+        <p>Lara,</p>
+        <p>Sabe, eu passei muito tempo tentando encontrar as palavras certas para te dizer isso, mas percebi que nenhuma frase pronta ou citação de livro conseguiria descrever exatamente o que sinto. Olhando para trás, lembro com clareza de quando a gente se conheceu e de como, aos poucos, você foi ocupando um espaço que eu nem sabia que estava vazio. O que começou como uma conversa boba e uma amizade leve acabou se transformando na parte mais importante do meu dia.</p>
+        <p>Nossa amizade sempre foi o meu porto seguro, o lugar onde eu posso ser eu mesmo sem filtros ou medos. A gente compartilha risadas, segredos e até aqueles silêncios que não são desconfortáveis, sabe? É raro encontrar alguém com quem a conexão seja tão natural, e eu valorizo cada segundo que passamos juntos, seja fazendo algo incrível ou apenas deixando o tempo passar sem pressa nenhuma.</p>
+        <p>Com o tempo, comecei a notar detalhes em você que antes passavam despercebidos, mas que agora são as coisas que eu mais admiro. O jeito que você sorri quando está distraída, a sua determinação para correr atrás do que acredita e a forma leve como você enxerga a vida. Fui percebendo que não queria mais apenas saber como foi o seu dia, mas queria fazer parte dele de uma forma muito mais profunda e presente.</p>
+        <p>Houve um momento específico não sei exatamente quando em que o "nós" na minha cabeça parou de ser apenas sobre dois amigos saindo e começou a ser sobre um futuro que eu quero construir. Eu me peguei sorrindo sozinho ao lembrar de algo que você disse ou planejando coisas a longo prazo e percebendo que, em todos esses planos, você era a protagonista ao meu lado. Foi aí que entendi que o que sinto atravessou a fronteira da amizade.</p>
+        <p>Eu admiro a mulher incrível que você é. Sua inteligência me fascina, sua bondade me inspira e a sua companhia é o melhor presente que eu poderia receber. Você tem essa capacidade única de transformar um dia ruim em algo suportável apenas com uma mensagem ou um olhar, e eu me sinto a pessoa mais sortuda do mundo por ter tido a chance de te conhecer tão de perto quanto eu conheço hoje.</p>
+        <p>Sei que falar sobre sentimentos assim dá um certo frio na barriga, especialmente porque nossa amizade é preciosa demais para mim. Tive medo de que abrir meu coração pudesse mudar as coisas entre nós, mas percebi que o maior erro seria não ser honesto com você e comigo mesmo. O que sinto por você é grande demais para ser guardado em uma gaveta ou disfarçado com piadas e conversas casuais.</p>
+        <p>Eu imagino a gente indo além de onde estamos agora. Imagino a gente sendo o apoio um do outro nos momentos difíceis, celebrando as pequenas conquistas do cotidiano e criando memórias que vão muito além de "bons amigos". Quero poder segurar sua mão com a certeza de que estou exatamente onde deveria estar, cuidando de você e sendo cuidado por esse coração gigante que você tem.</p>
+        <p>Não estou aqui apenas pedindo um título ou um status, mas sim te oferecendo o melhor de mim. Quero te oferecer meu respeito, meu carinho constante e a promessa de que, independentemente do que aconteça, eu continuarei sendo aquele seu melhor amigo, mas agora com o privilégio de te chamar de namorada e de te amar abertamente, sem reservas.</p>
+        <p>A verdade é que você já faz parte da minha vida de uma maneira tão intrínseca que não consigo mais imaginar o caminho sem você. Cada música que ouço parece ter um verso que me lembra você, e cada lugar que visito parece faltar algo se você não estiver lá para comentar os detalhes comigo. Você trouxe cor para o meu mundo de um jeito que eu não achei que fosse possível.</p>
+        <p>Então, depois de tanto pensar e de sentir o coração bater mais forte cada vez que te vejo, eu preciso fazer a pergunta que já está ecoando aqui dentro há muito tempo. Eu não quero mais apenas ser o amigo que te acompanha; eu quero ser o cara que caminha ao seu lado para tudo.</p>
+        <p><strong style="color:#f8c8e8;font-size:1.05rem;">Você aceita namorar comigo?</strong></p>
+        <p class="esign">Com todo meu amor,<br><strong>Gustavo Keller 💜</strong></p>
+      </div>
+      <div class="dec-btns">
+        <button class="btn-acc" onclick="acceptLove()">💜 Aceitar</button>
+        <button class="btn-ref" id="bref" onmouseover="runAway(this)" ontouchstart="runAway(this)">Recusar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HEART FINAL -->
+<div id="page-heart" class="page">
+  <svg class="hfinal" width="210" height="190" viewBox="0 0 210 190" fill="none">
+    <defs>
+      <radialGradient id="hg2" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#f472b6"/>
+        <stop offset="60%" stop-color="#c026d3"/>
+        <stop offset="100%" stop-color="#7c3aed"/>
+      </radialGradient>
+    </defs>
+    <path d="M105 168 C105 168 16 108 16 52 C16 27 40 8 66 12 C80 15 93 25 105 42 C117 25 130 15 144 12 C170 8 194 27 194 52 C194 108 105 168 105 168Z" fill="url(#hg2)" style="filter:drop-shadow(0 0 28px #e91e8c)"/>
+  </svg>
+  <p class="heart-txt">EU TE AMO MUITO! 💜</p>
+  <p style="color:#c084fc;font-size:1rem;text-align:center;">— Gustavo Keller 🌌</p>
+</div>
+
+<script>
+// COSMOS
+const canvas=document.getElementById('cosmos'),ctx=canvas.getContext('2d');
+let W,H,stars=[],comets=[];
+function rsz(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+window.addEventListener('resize',rsz);rsz();
+for(let i=0;i<220;i++)stars.push({x:Math.random()*2000,y:Math.random()*2000,r:Math.random()*1.5+0.3,t:Math.random()*Math.PI*2,s:0.005+Math.random()*0.015});
+function mkc(){return{x:Math.random()*W+W*0.2,y:-120,len:60+Math.random()*80,sp:3+Math.random()*4,ang:25+Math.random()*24,op:0,dl:Math.random()*200};}
+for(let i=0;i<8;i++)comets.push(mkc());
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const bg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H));
+  bg.addColorStop(0,'#2d0f5e');bg.addColorStop(0.5,'#1a0533');bg.addColorStop(1,'#0a0018');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  stars.forEach(s=>{s.t+=s.s;const a=0.2+0.8*((Math.sin(s.t)+1)/2);ctx.beginPath();ctx.arc(s.x%W,s.y%H,s.r,0,Math.PI*2);ctx.fillStyle=`rgba(240,232,255,${a})`;ctx.fill();});
+  comets.forEach((c,i)=>{
+    if(c.dl>0){c.dl--;return;}
+    const r=c.ang*Math.PI/180,dx=Math.cos(r)*c.sp,dy=Math.sin(r)*c.sp;
+    c.x+=dx*0.7;c.y+=dy;c.op=Math.min(1,c.op+0.05);
+    const t=ctx.createLinearGradient(c.x,c.y,c.x-dx*c.len*0.7,c.y-dy*c.len);
+    t.addColorStop(0,`rgba(59,130,246,${c.op*0.9})`);t.addColorStop(0.4,`rgba(167,139,250,${c.op*0.6})`);t.addColorStop(1,'rgba(59,130,246,0)');
+    ctx.beginPath();ctx.moveTo(c.x,c.y);ctx.lineTo(c.x-dx*c.len*0.7,c.y-dy*c.len);ctx.strokeStyle=t;ctx.lineWidth=2;ctx.stroke();
+    const g=ctx.createRadialGradient(c.x,c.y,0,c.x,c.y,6);g.addColorStop(0,`rgba(147,197,253,${c.op})`);g.addColorStop(1,'rgba(59,130,246,0)');
+    ctx.beginPath();ctx.arc(c.x,c.y,6,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();
+    if(c.y>H+150||c.x<-150)comets[i]={...mkc(),x:Math.random()*W*1.5+W*0.1,dl:Math.random()*100};
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const pg=document.getElementById(id);
+  pg.classList.add('active');
+  // reset scroll on email page
+  if(id==='page-email') pg.scrollTop=0;
+}
+
+// LOGIN
+const ALLOWED=['lara vitorino marques','lara marques vitorino','lara vitorino marquês','lara marquês vitorino','lara marques','lara vitorino'];
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+function doLogin(){
+  const name=document.getElementById('iname').value.trim(),age=document.getElementById('iage').value.trim();
+  if(!name||!age){showErr('Preencha todos os campos!');return;}
+  if(ALLOWED.map(n=>norm(n)).includes(norm(name))){
+    const c=document.getElementById('lcard');c.style.transform='scale(0) rotate(10deg)';c.style.opacity='0';
+    setTimeout(()=>showPage('page-loader'),750);
+  } else { showPage('page-banned'); }
+}
+function showErr(m){const e=document.getElementById('errmsg');e.textContent=m;e.style.display='block';e.style.animation='none';e.offsetHeight;e.style.animation='shake 0.4s';}
+document.getElementById('iname').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+document.getElementById('iage').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+
+// HEART LOADER
+let clicks=0;
+const TOTAL=100;
+const msgs=[
+  "Cada clique é um passo mais perto... 💫",
+  "Isso! Continue assim! 🌟",
+  "Seu coração tá chegando lá... 💜",
+  "Uau, você não desiste fácil! ✨",
+  "Quase na metade! Força! 💪💜",
+  "Você realmente quer saber o que tem aqui... 🥺",
+  "Tão perto! Não para agora! 🌸",
+  "Últimos cliques! O portal está abrindo... 🚀",
+  "QUASE LÁ!! 💥💜",
+];
+
+const ps=document.createElement('style');
+ps.textContent='@keyframes pfly{from{transform:translate(-50%,-50%) scale(1.1);opacity:1}to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(0);opacity:0}}';
+document.head.appendChild(ps);
+
+function clickHeart(){
+  if(clicks>=TOTAL)return;
+  clicks++;
+  const pct=Math.round((clicks/TOTAL)*100);
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('ppct').textContent=pct+'%';
+  document.getElementById('phint').textContent=clicks>=TOTAL?'🔓 Desbloqueado!':`${TOTAL-clicks} clique${TOTAL-clicks===1?'':'s'} restante${TOTAL-clicks===1?'':'s'}`;
+  const mi=Math.min(Math.floor(clicks/(TOTAL/msgs.length)),msgs.length-1);
+  document.getElementById('lmsg').textContent=msgs[mi];
+
+  const sv=document.getElementById('hsvg');
+  sv.style.animation='none';sv.offsetHeight;sv.style.animation='hpulse 0.28s ease-out';
+  document.getElementById('hpath').style.filter=`drop-shadow(0 0 ${14+pct*0.28}px #e91e8c)`;
+
+  const sc=1+0.0035*clicks;
+  document.getElementById('hpath').setAttribute('transform',`translate(65,59) scale(${sc}) translate(-65,-59)`);
+
+  const wrap=document.getElementById('hbtnwrap'),rb=wrap.getBoundingClientRect();
+  const cx=rb.left+rb.width/2,cy=rb.top+rb.height/2;
+  const el=document.createElement('div');
+  const ang=Math.random()*Math.PI*2,dist=55+Math.random()*90;
+  el.style.cssText=`position:fixed;left:${cx}px;top:${cy}px;font-size:${0.85+Math.random()*0.9}rem;pointer-events:none;z-index:999;transform:translate(-50%,-50%);animation:pfly 0.75s ease-out forwards;--dx:${Math.cos(ang)*dist}px;--dy:${Math.sin(ang)*dist}px;`;
+  el.textContent=['💜','💖','✨','⭐','🌸','💫'][Math.floor(Math.random()*6)];
+  document.body.appendChild(el);setTimeout(()=>el.remove(),800);
+
+  if(clicks>=TOTAL){
+    document.getElementById('lmsg').textContent='💜 Portal desbloqueado! Entrando...';
+    document.getElementById('hbtnwrap').style.pointerEvents='none';
+    setTimeout(()=>{showPage('page-questions');initDots();loadQ(0);},1300);
+  }
+}
+
+// QUESTIONS
+const QS=["Tem certeza que é você mesmo?","Você conhece um garoto chamado Gustavo Keller?","Você acha ele legal?","Você se sente bem com ele?","Você acertou seu nome?"];
+let cq=0;
+function initDots(){const d=document.getElementById('qdots');d.innerHTML='';QS.forEach((_,i)=>{const e=document.createElement('div');e.className='q-dot'+(i===0?' cur':'');e.id='qd'+i;d.appendChild(e);});}
+function loadQ(i){
+  cq=i;
+  document.getElementById('qtext').textContent=QS[i];
+  document.getElementById('qnum').textContent=`PERGUNTA ${i+1} DE ${QS.length}`;
+  QS.forEach((_,j)=>{const d=document.getElementById('qd'+j);if(!d)return;d.className='q-dot'+(j<i?' done':j===i?' cur':'');});
+  const c=document.getElementById('qcard');c.style.animation='none';c.offsetHeight;c.style.animation='sIn 0.5s cubic-bezier(.22,.61,.36,1) forwards';
+}
+function answerYes(){
+  if(cq<QS.length-1)setTimeout(()=>loadQ(cq+1),100);
+  else{showPage('page-welcome');setTimeout(()=>showPage('page-gmail'),2800);}
+}
+function answerNo(){
+  const c=document.getElementById('qcard');c.style.animation='none';c.offsetHeight;c.style.animation='shake 0.4s';
+  setTimeout(()=>{c.style.animation='none';c.offsetHeight;c.style.animation='sIn 0.5s cubic-bezier(.22,.61,.36,1)';loadQ(cq);},450);
+}
+
+// GMAIL
+function openEmail(){showPage('page-email');}
+function backToGmail(){const b=document.getElementById('bref');b.classList.remove('escaped');b.style.left='';b.style.top='';showPage('page-gmail');}
+
+// REFUSE
+function runAway(b){
+  if(!b.classList.contains('escaped')){
+    const rect=b.getBoundingClientRect();
+    b.classList.add('escaped');
+    b.style.left=rect.left+'px';
+    b.style.top=rect.top+'px';
+    b.style.right='auto';
+    b.style.bottom='auto';
+    setTimeout(()=>flee(b),20);
+  } else { flee(b); }
+}
+function flee(b){
+  const m=40,bw=b.offsetWidth,bh=b.offsetHeight,mX=window.innerWidth-bw-m,mY=window.innerHeight-bh-m;
+  let x,y,t=0;
+  do{x=m+Math.random()*mX;y=m+Math.random()*mY;t++;}
+  while(t<20&&Math.abs(x-parseInt(b.style.left))<130&&Math.abs(y-parseInt(b.style.top))<130);
+  b.style.left=x+'px';b.style.top=y+'px';
+}
+
+// ACCEPT
+function acceptLove(){
+  showPage('page-heart');
+  for(let i=0;i<90;i++)setTimeout(()=>{
+    const el=document.createElement('div');
+    el.style.cssText=`position:fixed;left:${Math.random()*100}vw;top:${105+Math.random()*40}vh;font-size:${1+Math.random()*2.2}rem;pointer-events:none;animation:flt ${2+Math.random()*3}s ease-out forwards;opacity:1;z-index:999;`;
+    el.textContent=['💜','💖','🌸','✨','⭐','💫','🌟'][Math.floor(Math.random()*7)];
+    document.body.appendChild(el);setTimeout(()=>el.remove(),5500);
+  },i*65);
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('page-login').classList.contains('active'))doLogin();});
+</script>
+</body>
+</html>
